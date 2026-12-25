@@ -23,25 +23,22 @@ jobs:
       max-parallel: 2
       matrix:
         include:
-          - {"name": "before-smoke-1", "side": "before", "device": "iPhone 17 Pro", "appearance": "light", "locale": "en_US", "language": "en", "text": "large", "suite": "smoke", "variant": "app"}
           - {"name": "after-smoke-1", "side": "after", "device": "iPhone 17 Pro", "appearance": "light", "locale": "en_US", "language": "en", "text": "large", "suite": "smoke", "variant": "app"}
-          - {"name": "before-flows-1", "side": "before", "device": "iPhone 17 Pro", "appearance": "light", "locale": "en_US", "language": "en", "text": "large", "suite": "flows", "variant": "app"}
           - {"name": "after-flows-1", "side": "after", "device": "iPhone 17 Pro", "appearance": "light", "locale": "en_US", "language": "en", "text": "large", "suite": "flows", "variant": "app"}
           - {"name": "after-screens-large-1", "side": "after", "device": "iPhone 17 Pro Max", "appearance": "light", "locale": "en_US", "language": "en", "text": "large", "suite": "screens", "variant": "app"}
           - {"name": "after-band-1", "side": "after", "device": "iPhone 17", "appearance": "dark", "locale": "en_US", "language": "en", "text": "large", "suite": "band", "variant": "band"}
-          - {"name": "before-smoke-2", "side": "before", "device": "iPhone 17 Pro", "appearance": "light", "locale": "en_US", "language": "en", "text": "large", "suite": "smoke", "variant": "app"}
+          - {"name": "after-screens-small-1", "side": "after", "device": "iPhone SE (3rd generation)", "appearance": "dark", "locale": "nl_BE", "language": "nl", "text": "extra-extra-large", "suite": "screens", "variant": "app"}
+          - {"name": "before-smoke-1", "side": "before", "device": "iPhone 17 Pro", "appearance": "light", "locale": "en_US", "language": "en", "text": "large", "suite": "smoke", "variant": "app"}
           - {"name": "after-smoke-2", "side": "after", "device": "iPhone 17 Pro", "appearance": "light", "locale": "en_US", "language": "en", "text": "large", "suite": "smoke", "variant": "app"}
-          - {"name": "before-flows-2", "side": "before", "device": "iPhone 17 Pro", "appearance": "light", "locale": "en_US", "language": "en", "text": "large", "suite": "flows", "variant": "app"}
           - {"name": "after-flows-2", "side": "after", "device": "iPhone 17 Pro", "appearance": "light", "locale": "en_US", "language": "en", "text": "large", "suite": "flows", "variant": "app"}
           - {"name": "after-screens-large-2", "side": "after", "device": "iPhone 17 Pro Max", "appearance": "light", "locale": "en_US", "language": "en", "text": "large", "suite": "screens", "variant": "app"}
           - {"name": "after-band-2", "side": "after", "device": "iPhone 17", "appearance": "dark", "locale": "en_US", "language": "en", "text": "large", "suite": "band", "variant": "band"}
-          - {"name": "before-smoke-3", "side": "before", "device": "iPhone 17 Pro", "appearance": "light", "locale": "en_US", "language": "en", "text": "large", "suite": "smoke", "variant": "app"}
+          - {"name": "after-screens-small-2", "side": "after", "device": "iPhone SE (3rd generation)", "appearance": "dark", "locale": "nl_BE", "language": "nl", "text": "extra-extra-large", "suite": "screens", "variant": "app"}
+          - {"name": "before-smoke-2", "side": "before", "device": "iPhone 17 Pro", "appearance": "light", "locale": "en_US", "language": "en", "text": "large", "suite": "smoke", "variant": "app"}
           - {"name": "after-smoke-3", "side": "after", "device": "iPhone 17 Pro", "appearance": "light", "locale": "en_US", "language": "en", "text": "large", "suite": "smoke", "variant": "app"}
-          - {"name": "before-flows-3", "side": "before", "device": "iPhone 17 Pro", "appearance": "light", "locale": "en_US", "language": "en", "text": "large", "suite": "flows", "variant": "app"}
           - {"name": "after-flows-3", "side": "after", "device": "iPhone 17 Pro", "appearance": "light", "locale": "en_US", "language": "en", "text": "large", "suite": "flows", "variant": "app"}
           - {"name": "after-screens-large-3", "side": "after", "device": "iPhone 17 Pro Max", "appearance": "light", "locale": "en_US", "language": "en", "text": "large", "suite": "screens", "variant": "app"}
           - {"name": "after-band-3", "side": "after", "device": "iPhone 17", "appearance": "dark", "locale": "en_US", "language": "en", "text": "large", "suite": "band", "variant": "band"}
-          - {"name": "after-screens-small-2", "side": "after", "device": "iPhone SE (3rd generation)", "appearance": "dark", "locale": "nl_BE", "language": "nl", "text": "extra-extra-large", "suite": "screens", "variant": "app"}
           - {"name": "after-screens-small-3", "side": "after", "device": "iPhone SE (3rd generation)", "appearance": "dark", "locale": "nl_BE", "language": "nl", "text": "extra-extra-large", "suite": "screens", "variant": "app"}
     env:
       DEVICE: ${{ matrix.device }}
