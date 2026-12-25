@@ -1,0 +1,71 @@
+name: Measure iOS startup (throwaway)
+on:
+  push:
+    branches: [measure/ios-startup]
+permissions:
+  contents: read
+  actions: read
+env:
+  MAESTRO_VERSION: 2.13.0
+  MAESTRO_SHA256: ccc536679ed35e3a84b7e9e5c364f2371204c291fb331fec8c00e3e496dda5ff
+  MAESTRO_CLI_NO_ANALYTICS: '1'
+  MAESTRO_CLI_ANALYSIS_NOTIFICATION_DISABLED: 'true'
+  MAESTRO_DRIVER_STARTUP_TIMEOUT: '600000'
+  APP_RUN: '51815378128'
+  PROBE: '1'
+jobs:
+  measure:
+    name: ${{ matrix.name }}
+    runs-on: macos-26
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        include:
+          - {"name": "after-flows-1", "side": "after", "device": "iPhone 17 Pro", "appearance": "light", "locale": "en_US", "language": "en", "text": "large", "suite": "flows", "variant": "app"}
+          - {"name": "after-screens-small-1", "side": "after", "device": "iPhone SE (3rd generation)", "appearance": "dark", "locale": "nl_BE", "language": "nl", "text": "extra-extra-large", "suite": "screens", "variant": "app"}
+    env:
+      DEVICE: ${{ matrix.device }}
+      APPEARANCE: ${{ matrix.appearance }}
+      APP_LOCALE: ${{ matrix.locale }}
+      APP_LANGUAGE: ${{ matrix.language }}
+      TEXT_SIZE: ${{ matrix.text }}
+      SUITE: ${{ matrix.suite }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ matrix.side == 'before' && 'ef303ece0a54abce72452b7e188d040dda127038' || github.sha }}
+          fetch-depth: ${{ matrix.side == 'before' && 0 || 1 }}
+      - name: Start the simulator, and install Maestro while it boots
+        run: |
+          if [ "${{ matrix.side }}" = after ]; then bash -x apps/mobile/e2e/ios/boot.sh > "$RUNNER_TEMP/simulator" & boot=$!; fi
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/maestro.zip" "https://github.com/mobile-dev-inc/maestro/releases/download/cli-$MAESTRO_VERSION/maestro.zip"
+          echo "$MAESTRO_SHA256  $RUNNER_TEMP/maestro.zip" | shasum -a 256 -c -
+          unzip -q "$RUNNER_TEMP/maestro.zip" -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/maestro/bin" >> "$GITHUB_PATH"
+          if [ "${{ matrix.side }}" = after ]; then wait "$boot"; echo "SIMULATOR_UDID=$(cat "$RUNNER_TEMP/simulator")" >> "$GITHUB_ENV"; fi
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: |
+          echo "JAVA_HOME=$JAVA_HOME_17_arm64" >> "$GITHUB_ENV"
+          echo "$JAVA_HOME_17_arm64/bin" >> "$GITHUB_PATH"
+      - if: matrix.suite == 'band'
+        run: npm ci --ignore-scripts
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download "$APP_RUN" -n ios-simulator-${{ matrix.variant }} -D "$RUNNER_TEMP" -R "$GITHUB_REPOSITORY"
+      - name: Run the suite
+        run: |
+          mkdir -p "$RUNNER_TEMP/out"
+          tar -C "$RUNNER_TEMP" -xzf "$RUNNER_TEMP/OpenHoop-simulator.tgz"
+          bash -x apps/mobile/e2e/ios/run.sh "$RUNNER_TEMP/OpenHoop.app" "$RUNNER_TEMP/out"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: ${{ matrix.name }}
+          path: ${{ runner.temp }}/out
+          retention-days: 5
